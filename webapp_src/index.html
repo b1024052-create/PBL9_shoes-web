@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FAF8F4">
+  <title>あしおとバイオーム</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <h1 class="app-name">あしおとバイオーム</h1>
+      <button id="shoeChip" class="chip" type="button">
+        <span class="dot"></span><span id="shoeName">靴1</span><span class="caret">▾</span>
+      </button>
+      <button id="gearBtn" class="icon-btn" type="button" aria-label="設定">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z" transform="translate(-1 0)"/></svg>
+      </button>
+    </header>
+
+    <div id="demoBar" class="demo-bar" hidden>
+      <span class="demo-label">デモ</span>
+      <button id="stepModeBtn" class="demo-btn" type="button" aria-pressed="false">マスを踏む</button>
+      <button id="unknownBtn" class="demo-btn" type="button">位置のないカードを踏む</button>
+    </div>
+
+    <main id="stage" class="stage">
+      <div class="map-wrap">
+        <div id="axisX" class="axis-x"></div>
+        <div id="axisY" class="axis-y"></div>
+        <div id="map" class="map">
+          <canvas id="terrain"></canvas>
+          <div id="fx" class="layer"></div>
+        </div>
+        <div id="entrance" class="entrance">▼入口</div>
+      </div>
+    </main>
+
+    <p id="status" class="status"></p>
+    <nav id="palette" class="palette" aria-label="塗る地面"></nav>
+  </div>
+
+  <!-- 画面下からせり出すシート -->
+  <div id="backdrop" class="backdrop" hidden></div>
+  <div id="sheet" class="sheet" hidden></div>
+  <!-- 靴の切り替え -->
+  <div id="shoeMenu" class="menu" hidden></div>
+
+  <!-- 設定 -->
+  <section id="pageSettings" class="page" hidden>
+    <header class="page-head">
+      <button class="back" type="button" data-back>＜ 戻る</button>
+      <h2>設定</h2>
+    </header>
+    <div class="page-body">
+      <button id="toGrounds" class="row link-row" type="button">
+        <span>地面の種類</span><span><span id="groundCount"></span> ＞</span>
+      </button>
+
+      <div class="row">
+        <span>マスの数</span>
+        <span class="steppers">
+          横 <span class="stepper"><button type="button" data-step="cols:-1">−</button><b id="colsVal"></b><button type="button" data-step="cols:1">＋</button></span>
+          × 縦 <span class="stepper"><button type="button" data-step="rows:-1">−</button><b id="rowsVal"></b><button type="button" data-step="rows:1">＋</button></span>
+        </span>
+      </div>
+      <div class="row row-top">
+        <span>入口の位置</span>
+        <div class="entrance-pick" id="entrancePick">
+          <button type="button" data-ent="top" aria-label="上">▲</button>
+          <button type="button" data-ent="left" aria-label="左">◀</button>
+          <span class="mini-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <button type="button" data-ent="right" aria-label="右">▶</button>
+          <button type="button" data-ent="bottom" aria-label="下">▼</button>
+        </div>
+      </div>
+      <div class="row">
+        <label for="volume">音量</label>
+        <input id="volume" type="range" min="0" max="30" step="1">
+      </div>
+      <div class="row">
+        <label for="shoeNameInput">靴の名前</label>
+        <input id="shoeNameInput" class="text" type="text" maxlength="12">
+      </div>
+      <p class="note">マスを減らすと、はみ出したマスの塗りは消えます。マスを長押しすると、そのマスのカードに書き込む文字が出ます</p>
+      <button id="resetBtn" class="text-btn danger" type="button">はじめの状態に戻す</button>
+
+      <button id="toDev" class="row link-row dev-entry" type="button">
+        <span>開発者用ツール</span><span>＞</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 開発者用ツール -->
+  <section id="pageDev" class="page" hidden>
+    <header class="page-head">
+      <button class="back" type="button" data-back>＜ 戻る</button>
+      <h2>開発者用ツール</h2>
+    </header>
+    <div class="page-body">
+      <p id="devLink" class="dev-link"></p>
+      <div id="devShoes" class="dev-shoes"></div>
+      <div class="dev-log-head">
+        <b>入出力ログ</b>
+        <span>
+          <button id="devClear" class="text-btn" type="button">消す</button>
+          <button id="devCopy" class="text-btn" type="button">コピー</button>
+        </span>
+      </div>
+      <div id="devLog" class="dev-log"></div>
+      <p class="note">↓ アプリ→靴、↑ 靴→アプリ。踏んだときは、マス・鳴らした曲番号・踏んだ瞬間のセンサ値が出ます。子の靴の踏みは、親の靴が中継します。</p>
+    </div>
+  </section>
+
+  <!-- 地面の種類 -->
+  <section id="pageGrounds" class="page" hidden>
+    <header class="page-head">
+      <button class="back" type="button" data-back>＜ 戻る</button>
+      <h2>地面の種類</h2>
+    </header>
+    <div class="page-body">
+      <ul id="groundList" class="ground-list"></ul>
+      <button id="newGroundBtn" class="btn wide" type="button">＋ 新しい地面</button>
+    </div>
+  </section>
+
+  <!-- 地面の編集 -->
+  <section id="pageEdit" class="page" hidden>
+    <header class="page-head">
+      <button class="back" type="button" data-back>＜ 戻る</button>
+      <h2 id="editTitle">地面の編集</h2>
+    </header>
+    <div class="page-body">
+      <div class="row">
+        <label for="gName">名前</label>
+        <input id="gName" class="text" type="text" maxlength="10">
+      </div>
+      <div class="field">
+        <span class="field-label">絵柄</span>
+        <div id="tilePick" class="tile-pick"></div>
+      </div>
+      <div class="field">
+        <span class="field-label">microSD の曲番号</span>
+        <div class="nums">
+          <label>はじめ <input id="gStart" class="num" type="number" min="1" inputmode="numeric"></label>
+          <label>曲数 <input id="gCount" class="num" type="number" min="1" inputmode="numeric"></label>
+        </div>
+        <p id="gRange" class="sub"></p>
+        <p id="gOverlap" class="sub warn" hidden></p>
+        <p id="gHint" class="hint"></p>
+      </div>
+      <div class="actions">
+        <button id="gTest" class="btn outline" type="button">▶ 靴で試し鳴らし</button>
+        <button id="gSave" class="btn" type="button">保存</button>
+      </div>
+      <button id="gDelete" class="text-btn danger" type="button">この地面を削除</button>
+    </div>
+  </section>
+
+  <div id="ghost" class="ghost" hidden></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="js/tiles.js"></script>
+  <script src="js/link.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
